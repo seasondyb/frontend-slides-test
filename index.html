@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding for Designers — A Kitchen Story</title>
+
+<!-- Fonts: Syne (display, geometric + italic) + Space Mono (mono body/labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   VIBE CODING FOR DESIGNERS — Creative Voltage preset
+   Single-file, zero-dependency HTML presentation
+   ------------------------------------------------------------
+   THEME: Electric blue + dark navy, neon yellow accent
+   FONTS: Syne (display), Space Mono (labels/body)
+   To customize colors, edit :root vars below.
+   ============================================================ */
+
+/* ======== RESET ======== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ======== THEME TOKENS ========
+   Palette: vivid violet + bright yellow + hot pink + near-black.
+   Change these to reskin the whole deck. */
+:root {
+    --bg-blue: #7a0dff;        /* Vivid violet (primary) */
+    --bg-dark: #0a0a0a;        /* Near-black */
+    --bg-cream: #f5efe3;       /* Warm off-white (optional) */
+    --neon: #ffd500;           /* Bright yellow accent */
+    --neon-soft: rgba(255, 213, 0, 0.2);
+    --accent-pink: #ff477e;    /* Hot pink / coral — secondary pop */
+    --accent-pink-soft: rgba(255, 71, 126, 0.2);
+    --text-light: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.8);
+    --text-faint: rgba(255, 255, 255, 0.5);
+    --text-dark: #0a0a0a;
+    --rule-light: rgba(255, 255, 255, 0.18);
+
+    /* Fluid typography — every text size uses clamp() */
+    --title-size: clamp(2rem, 6.5vw, 5.5rem);
+    --h2-size: clamp(1.4rem, 3.8vw, 3rem);
+    --h3-size: clamp(1.1rem, 2.4vw, 1.9rem);
+    --body-size: clamp(0.85rem, 1.3vw, 1.15rem);
+    --lead-size: clamp(0.95rem, 1.6vw, 1.35rem);
+    --small-size: clamp(0.7rem, 0.95vw, 0.85rem);
+    --micro-size: clamp(0.6rem, 0.8vw, 0.75rem);
+
+    /* Spacing tokens */
+    --slide-padding: clamp(1.25rem, 4vw, 4rem);
+    --content-gap: clamp(0.75rem, 2vw, 2rem);
+    --element-gap: clamp(0.4rem, 1vw, 1rem);
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --duration-normal: 0.7s;
+}
+
+/* ============================================================
+   VIEWPORT-BASE.CSS (full inclusion — mandatory)
+   Every slide = exactly 100vh, no overflow, no scroll-within.
+   ============================================================ */
+html, body { height: 100%; overflow-x: hidden; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+.slide {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;      /* Dynamic viewport for mobile */
+    overflow: hidden;    /* CRITICAL: no content ever spills */
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-height: 100%;
+    overflow: hidden;
+    padding: var(--slide-padding);
+}
+
+.card, .container, .content-box {
+    max-width: min(90vw, 1200px);
+    max-height: min(80vh, 700px);
+}
+
+.feature-list, .bullet-list {
+    gap: clamp(0.4rem, 1vh, 1rem);
+}
+.feature-list li, .bullet-list li {
+    font-size: var(--body-size);
+    line-height: 1.4;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+img, .image-container {
+    max-width: 100%;
+    max-height: min(50vh, 400px);
+    object-fit: contain;
+}
+
+/* ======== RESPONSIVE BREAKPOINTS ======== */
+@media (max-height: 700px) {
+    :root {
+        --slide-padding: clamp(0.9rem, 3vw, 2rem);
+        --title-size: clamp(1.5rem, 5vw, 3.2rem);
+        --h2-size: clamp(1.2rem, 3.2vw, 2.2rem);
+    }
+}
+@media (max-height: 600px) {
+    :root {
+        --slide-padding: clamp(0.75rem, 2.5vw, 1.5rem);
+        --title-size: clamp(1.3rem, 4.5vw, 2.5rem);
+        --h2-size: clamp(1rem, 2.8vw, 1.8rem);
+        --body-size: clamp(0.75rem, 1.15vw, 1rem);
+    }
+    .nav-dots, .keyboard-hint, .decorative { display: none; }
+}
+@media (max-height: 500px) {
+    :root {
+        --slide-padding: clamp(0.5rem, 2vw, 1rem);
+        --title-size: clamp(1.1rem, 4vw, 1.8rem);
+    }
+}
+@media (max-width: 600px) {
+    :root { --title-size: clamp(1.3rem, 7vw, 2.5rem); }
+    .grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+    html { scroll-behavior: auto; }
+}
+
+/* ============================================================
+   GLOBAL BODY + TYPOGRAPHY BASELINE
+   ============================================================ */
+body {
+    font-family: 'Space Mono', monospace;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   SLIDE BACKGROUND VARIANTS
+   Used to alternate texture across the deck for rhythm.
+   ============================================================ */
+.slide--dark { background: var(--bg-dark); color: var(--text-light); }
+.slide--blue { background: var(--bg-blue); color: var(--text-light); }
+.slide--split { background: var(--bg-dark); } /* Used for title — has internal split */
+
+/* Subtle textures */
+.slide--dark::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(228,255,58,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(228,255,58,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+}
+.slide--blue::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.14) 1px, transparent 0);
+    background-size: 18px 18px;
+    opacity: 0.5;
+    pointer-events: none;
+    mask-image: linear-gradient(135deg, transparent 10%, black 80%);
+    -webkit-mask-image: linear-gradient(135deg, transparent 10%, black 80%);
+}
+
+/* ============================================================
+   SHARED COMPONENTS: labels, badges, numerals
+   ============================================================ */
+.label {
+    font-family: 'Space Mono', monospace;
+    font-weight: 400;
+    font-size: var(--small-size);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    display: inline-flex; align-items: center; gap: 0.55rem;
+}
+.label::before {
+    content: '';
+    display: inline-block;
+    width: clamp(10px, 1.2vw, 18px);
+    height: 2px;
+    background: var(--neon);
+}
+.label.no-bar::before { display: none; }
+
+.badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--neon);
+    color: var(--bg-dark);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: var(--small-size);
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    align-self: flex-start;
+}
+.badge .dot {
+    width: 7px; height: 7px; background: var(--bg-dark);
+    border-radius: 50%;
+    animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.55); opacity: 0.5; } }
+
+/* Big day numeral — used on journey slides */
+.day-marker {
+    display: flex; align-items: baseline; gap: 0.75rem;
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+}
+.day-marker .num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    line-height: 0.9;
+    color: var(--neon);
+    letter-spacing: -0.04em;
+}
+.day-marker .txt { color: var(--text-light); }
+
+/* Corner asterisk ornament */
+.asterisk {
+    position: absolute;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    color: var(--neon);
+    line-height: 0.8;
+    animation: spin 10s linear infinite;
+    user-select: none;
+    z-index: 1;
+}
+.asterisk.small { font-size: clamp(1.2rem, 3vw, 2.5rem); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   SLIDE 1 — TITLE (split electric blue + dark)
+   ============================================================ */
+.title-slide {
+    display: flex;
+    flex-direction: row;
+}
+.title-left {
+    width: 60%;
+    background: var(--bg-blue);
+    padding: var(--slide-padding);
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+}
+.title-left::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.18) 1px, transparent 0);
+    background-size: 14px 14px;
+    mask-image: linear-gradient(135deg, transparent 30%, black 100%);
+    -webkit-mask-image: linear-gradient(135deg, transparent 30%, black 100%);
+    pointer-events: none;
+}
+.title-right {
+    width: 40%;
+    background: var(--bg-dark);
+    padding: var(--slide-padding);
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+}
+
+.hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: var(--title-size);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--text-light);
+    margin: 0;
+    position: relative; z-index: 2;
+}
+.hero-title .italic { font-style: italic; font-weight: 700; color: var(--neon); }
+.hero-title .stroke {
+    -webkit-text-stroke: 2px var(--neon);
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.hero-subline {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--body-size);
+    color: var(--text-dim);
+    max-width: 42ch;
+    line-height: 1.5;
+    margin-top: clamp(0.75rem, 2vh, 1.5rem);
+    position: relative; z-index: 2;
+}
+
+.kicker-row {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 1rem;
+    position: relative; z-index: 2;
+}
+
+.meta-stack {
+    display: flex; flex-direction: column;
+    gap: clamp(0.5rem, 1.2vh, 1rem);
+    position: relative; z-index: 2;
+}
+.meta-item {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px dashed var(--rule-light);
+}
+.meta-item strong { color: var(--neon); font-weight: 700; }
+
+.script-accent {
+    font-family: 'Syne', sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(1.1rem, 2.8vw, 2rem);
+    color: var(--accent-pink);
+    line-height: 1.1;
+    transform: rotate(-3deg);
+    transform-origin: left bottom;
+    position: relative; z-index: 2;
+}
+
+/* Top marquee */
+.top-strip {
+    position: absolute; top: 0; left: 0; right: 0;
+    background: var(--neon); color: var(--bg-dark);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: var(--micro-size);
+    padding: 0.35rem 0;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    z-index: 10;
+}
+.top-strip span { display: inline-block; padding: 0 1.5rem; animation: marquee 32s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ============================================================
+   SLIDE 2 — JARGON WALL
+   Chaotic cloud of intimidating terms that get struck through,
+   then "just kidding" stamps over the mess.
+   ============================================================ */
+.jargon-slide { background: var(--bg-dark); }
+.jargon-wall {
+    flex: 1;
+    display: flex; flex-wrap: wrap;
+    align-content: center; justify-content: center;
+    align-items: center;
+    gap: clamp(0.5rem, 1.2vw, 1.1rem);
+    padding: var(--slide-padding);
+    position: relative;
+    overflow: hidden;
+}
+.jargon {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.75rem, 1.6vw, 1.3rem);
+    font-weight: 400;
+    padding: 0.35em 0.8em;
+    border: 1px solid var(--rule-light);
+    border-radius: 4px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    position: relative;
+    opacity: 0;
+    transform: scale(0.6) translateY(20px);
+    animation: jargonPop 0.5s var(--ease-out-expo) forwards;
+    transition: color 0.4s ease, border-color 0.4s ease;
+}
+@keyframes jargonPop { to { opacity: 1; transform: scale(1) translateY(0); } }
+
+/* Random-ish tilt to make it feel organic */
+.jargon:nth-child(3n) { transform: scale(0.6) translateY(20px) rotate(-2deg); animation-name: jargonPopR1; }
+.jargon:nth-child(5n) { transform: scale(0.6) translateY(20px) rotate(2deg); animation-name: jargonPopR2; }
+@keyframes jargonPopR1 { to { opacity: 1; transform: scale(1) translateY(0) rotate(-1.5deg); } }
+@keyframes jargonPopR2 { to { opacity: 1; transform: scale(1) translateY(0) rotate(1deg); } }
+
+/* Highlight certain terms in neon */
+.jargon.highlight { border-color: var(--neon); color: var(--neon); }
+
+/* Strikethrough overlay — animates in after jargon appears */
+.slide--title-visible .jargon {
+    color: var(--text-faint);
+    border-color: rgba(255,255,255,0.08);
+}
+.slide--title-visible .jargon::after {
+    content: ''; position: absolute; left: 0.4em; right: 0.4em; top: 50%;
+    height: 2px; background: var(--neon);
+    transform: scaleX(0); transform-origin: left;
+    animation: strike 0.35s var(--ease-out-expo) forwards;
+}
+@keyframes strike { to { transform: scaleX(1); } }
+
+/* Stamp overlay */
+.jk-stamp {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    background: var(--neon);
+    color: var(--bg-dark);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    line-height: 0.95;
+    padding: 0.2em 0.5em;
+    border: 3px solid var(--bg-dark);
+    box-shadow: 0.25em 0.25em 0 var(--bg-dark), 0.25em 0.25em 0 0.25em var(--neon);
+    letter-spacing: -0.02em;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+.slide--title-visible .jk-stamp {
+    animation: stampIn 0.5s var(--ease-out-expo) forwards;
+}
+@keyframes stampIn {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(-6deg) scale(2.4); }
+    70% { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg) scale(0.92); }
+    100% { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+}
+
+.jargon-footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: clamp(1rem, 3vw, 2rem) var(--slide-padding);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    border-top: 1px solid var(--rule-light);
+    z-index: 3;
+    opacity: 0;
+    animation: fadeUp 0.8s var(--ease-out-expo) 5s forwards;
+}
+.jargon-footer strong { color: var(--neon); font-weight: 700; }
+
+.jargon-header {
+    position: absolute;
+    top: clamp(1.25rem, 3vw, 2rem);
+    left: var(--slide-padding);
+    right: var(--slide-padding);
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 3;
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+}
+.jargon-header strong { color: var(--neon); font-weight: 700; }
+
+/* ============================================================
+   SLIDE 3 — KITCHEN METAPHOR (two-up comparison)
+   ============================================================ */
+.kitchen-slide { background: var(--bg-dark); }
+.kitchen-wrap {
+    flex: 1;
+    display: flex; flex-direction: column;
+    padding: var(--slide-padding);
+    gap: clamp(0.75rem, 2vh, 1.5rem);
+    position: relative; z-index: 2;
+}
+.kitchen-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 1rem;
+}
+.kitchen-head h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: var(--h2-size);
+    line-height: 0.95;
+    color: var(--text-light);
+    letter-spacing: -0.02em;
+}
+.kitchen-head h2 em { font-style: italic; color: var(--neon); font-weight: 700; }
+
+.compare-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: clamp(0.75rem, 2vw, 2rem);
+    align-items: stretch;
+    min-height: 0;
+}
+.compare-card {
+    padding: clamp(1rem, 2.2vw, 2rem);
+    border: 1px solid var(--rule-light);
+    border-radius: 8px;
+    display: flex; flex-direction: column; gap: clamp(0.5rem, 1.2vh, 1rem);
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+}
+.compare-card.no {
+    opacity: 0.55;
+}
+.compare-card.no .compare-title::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 2px;
+    background: var(--accent-pink);
+    animation: drawStrike 0.8s var(--ease-out-expo) 0.8s forwards;
+    transform: scaleX(0); transform-origin: left;
+}
+@keyframes drawStrike { to { transform: scaleX(1); } }
+.compare-card.yes {
+    border-color: var(--neon);
+    background: rgba(228, 255, 58, 0.05);
+}
+.compare-card.yes::before {
+    content: '✓';
+    position: absolute;
+    top: 1rem; right: 1rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    color: var(--neon);
+    line-height: 1;
+}
+.compare-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--text-faint);
+}
+.compare-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.2rem, 2.8vw, 2.3rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text-light);
+    position: relative;
+    display: inline-block;
+}
+.compare-title em { font-style: italic; color: var(--neon); font-weight: 700; }
+.compare-body {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--body-size);
+    line-height: 1.5;
+    color: var(--text-dim);
+}
+.compare-divider {
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    color: var(--neon);
+    min-width: 2rem;
+}
+
+.kitchen-punch {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.6rem);
+    line-height: 1.35;
+    color: var(--text-light);
+    max-width: 70ch;
+}
+.kitchen-punch mark {
+    background: var(--accent-pink);
+    color: var(--text-light);
+    padding: 0 0.2em;
+    font-style: normal;
+    font-weight: 800;
+}
+
+/* ============================================================
+   SLIDE 4-8 — JOURNEY (day) slides
+   Consistent structure: day marker top, heading, content stack
+   ============================================================ */
+.journey-slide {
+    display: flex; flex-direction: column;
+    padding: var(--slide-padding);
+    position: relative;
+}
+.journey-slide .slide-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: center;
+    min-height: 0;
+    position: relative; z-index: 2;
+}
+.journey-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 1rem;
+    position: relative; z-index: 2;
+    margin-bottom: clamp(0.75rem, 2vh, 1.5rem);
+}
+.journey-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--rule-light);
+    padding-top: clamp(0.5rem, 1.5vh, 1rem);
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-faint);
+    position: relative; z-index: 2;
+    margin-top: clamp(0.75rem, 2vh, 1.25rem);
+}
+.journey-footer strong { color: var(--neon); font-weight: 700; }
+
+.journey-heading {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: var(--h2-size);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--text-light);
+}
+.journey-heading em { font-style: italic; font-weight: 700; color: var(--neon); }
+.journey-heading .stroke {
+    -webkit-text-stroke: 2px var(--neon);
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.journey-deck {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--body-size);
+    line-height: 1.55;
+    color: var(--text-dim);
+    margin-top: clamp(0.75rem, 2vh, 1.25rem);
+    max-width: 48ch;
+}
+.journey-deck strong { color: var(--neon); font-weight: 700; }
+
+/* Right column: bullets or code or numbered list */
+.bullet-list {
+    list-style: none;
+    display: flex; flex-direction: column;
+    gap: clamp(0.6rem, 1.4vh, 1rem);
+}
+.bullet-list li {
+    display: flex; gap: clamp(0.6rem, 1.4vw, 1rem); align-items: flex-start;
+    font-family: 'Space Mono', monospace;
+    font-size: var(--body-size);
+    line-height: 1.5;
+    color: var(--text-dim);
+    padding: clamp(0.5rem, 1.2vh, 0.85rem) clamp(0.6rem, 1.4vw, 1rem);
+    border: 1px solid var(--rule-light);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+    transition: border-color 0.3s ease, background 0.3s ease;
+}
+.bullet-list li:hover { border-color: var(--neon); background: rgba(228,255,58,0.04); }
+.bullet-list li .num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--neon);
+    line-height: 1;
+    flex-shrink: 0;
+    font-size: clamp(1rem, 1.7vw, 1.4rem);
+}
+.bullet-list li strong { color: var(--text-light); font-weight: 700; }
+
+/* Prompt/code block */
+.prompt-box {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.8rem, 1.2vw, 1.05rem);
+    line-height: 1.55;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--rule-light);
+    border-left: 3px solid var(--neon);
+    border-radius: 4px;
+    padding: clamp(0.8rem, 1.6vw, 1.3rem);
+    color: var(--text-light);
+    position: relative;
+}
+.prompt-box::before {
+    content: 'PROMPT →';
+    position: absolute;
+    top: clamp(0.5rem, 1.2vw, 0.9rem);
+    right: clamp(0.5rem, 1.2vw, 0.9rem);
+    font-size: var(--micro-size);
+    color: var(--neon);
+    letter-spacing: 0.15em;
+    font-weight: 700;
+}
+.prompt-box .caret { color: var(--neon); animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Supply-line diagram (Day 4-7) */
+.supply-diagram {
+    display: flex; flex-direction: column; gap: clamp(0.6rem, 1.4vh, 1rem);
+}
+.supply-node {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(0.6rem, 1.4vw, 1rem);
+    align-items: center;
+    padding: clamp(0.6rem, 1.3vh, 0.9rem) clamp(0.7rem, 1.4vw, 1.1rem);
+    border: 1px solid var(--rule-light);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+    font-family: 'Space Mono', monospace;
+    font-size: var(--body-size);
+    color: var(--text-dim);
+}
+.supply-node .tag {
+    font-weight: 700;
+    color: var(--neon);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--small-size);
+    padding: 0.2em 0.5em;
+    border: 1px solid var(--neon);
+    border-radius: 3px;
+    white-space: nowrap;
+}
+.supply-node strong { color: var(--text-light); font-weight: 700; }
+.supply-arrow {
+    text-align: center;
+    color: var(--neon);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1rem, 1.8vw, 1.4rem);
+}
+
+/* ============================================================
+   SLIDE 9 — WHAT'S AHEAD (forward-looking)
+   ============================================================ */
+.ahead-slide { background: var(--bg-blue); }
+.ahead-wrap {
+    flex: 1;
+    padding: var(--slide-padding);
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; z-index: 2;
+    gap: clamp(1rem, 3vh, 2rem);
+}
+.ahead-head {
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--text-light);
+}
+.ahead-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: var(--title-size);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--text-light);
+    max-width: 16ch;
+}
+.ahead-title em { font-style: italic; color: var(--neon); font-weight: 700; }
+
+.ahead-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+.ahead-card {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px;
+    padding: clamp(0.9rem, 2vw, 1.4rem);
+    display: flex; flex-direction: column; gap: 0.5rem;
+    backdrop-filter: blur(2px);
+}
+.ahead-card .card-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+    color: var(--neon);
+    line-height: 1;
+}
+.ahead-card .card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-light);
+    font-weight: 700;
+}
+.ahead-card .card-body {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--body-size);
+    line-height: 1.5;
+    color: var(--text-dim);
+}
+
+/* ============================================================
+   SLIDE 10 — CLOSE (centered hero)
+   ============================================================ */
+.close-slide { background: var(--bg-dark); }
+.close-wrap {
+    flex: 1;
+    padding: var(--slide-padding);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    position: relative; z-index: 2;
+    gap: clamp(1rem, 2.5vh, 2rem);
+}
+.close-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: var(--title-size);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--text-light);
+    max-width: 20ch;
+}
+.close-title em { font-style: italic; color: var(--neon); font-weight: 700; }
+.close-title .stroke {
+    -webkit-text-stroke: 2px var(--neon);
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.close-subtitle {
+    font-family: 'Syne', sans-serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: var(--lead-size);
+    color: var(--text-dim);
+    max-width: 40ch;
+    line-height: 1.4;
+}
+
+.close-cta {
+    display: flex; flex-direction: column; align-items: center;
+    gap: clamp(0.75rem, 2vh, 1.25rem);
+    margin-top: clamp(0.5rem, 1.5vh, 1rem);
+}
+.close-chip {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--body-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--bg-dark);
+    background: var(--neon);
+    padding: clamp(0.7rem, 1.6vw, 1rem) clamp(1.2rem, 2.5vw, 1.8rem);
+    border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 0.75rem;
+}
+.close-chip .arrow {
+    display: inline-block;
+    transition: transform 0.3s var(--ease-smooth);
+    font-weight: 800;
+}
+.close-chip:hover .arrow { transform: translateX(6px); }
+
+.close-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+}
+
+/* Ambient neon glows on close slide */
+.close-glow {
+    position: absolute;
+    width: clamp(200px, 40vw, 500px);
+    height: clamp(200px, 40vw, 500px);
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.25;
+    pointer-events: none;
+    animation: drift 16s ease-in-out infinite;
+    z-index: 1;
+}
+.close-glow.a { background: var(--neon); top: -15%; left: -10%; }
+.close-glow.b { background: var(--accent-pink); bottom: -20%; right: -10%; animation-delay: -8s; opacity: 0.45; }
+.close-glow.c { background: var(--bg-blue); top: 30%; right: -20%; animation-delay: -4s; opacity: 0.35; }
+@keyframes drift {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(30px, -20px) scale(1.1); }
+}
+
+/* ============================================================
+   ENTRANCE ANIMATIONS (triggered by .visible via Intersection Observer)
+   ============================================================ */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--duration-normal) var(--ease-smooth),
+                transform var(--duration-normal) var(--ease-smooth);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-24px);
+    transition: opacity var(--duration-normal) var(--ease-smooth),
+                transform var(--duration-normal) var(--ease-smooth);
+}
+.slide.visible .reveal-left { opacity: 1; transform: translateX(0); }
+
+.reveal-right {
+    opacity: 0;
+    transform: translateX(24px);
+    transition: opacity var(--duration-normal) var(--ease-smooth),
+                transform var(--duration-normal) var(--ease-smooth);
+}
+.slide.visible .reveal-right { opacity: 1; transform: translateX(0); }
+
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity var(--duration-normal) var(--ease-smooth),
+                transform var(--duration-normal) var(--ease-smooth);
+}
+.slide.visible .reveal-scale { opacity: 1; transform: scale(1); }
+
+/* Stagger utilities */
+.d1 { transition-delay: 0.1s; }
+.d2 { transition-delay: 0.25s; }
+.d3 { transition-delay: 0.4s; }
+.d4 { transition-delay: 0.55s; }
+.d5 { transition-delay: 0.7s; }
+.d6 { transition-delay: 0.85s; }
+.d7 { transition-delay: 1s; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   PROGRESS BAR + NAV DOTS + KEYBOARD HINT
+   ============================================================ */
+.progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: var(--neon);
+    z-index: 9999;
+    transition: width 0.2s linear;
+    box-shadow: 0 0 10px rgba(228,255,58,0.6);
+}
+
+.nav-dots {
+    position: fixed;
+    right: clamp(0.75rem, 1.5vw, 1.5rem);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column;
+    gap: clamp(0.45rem, 1vw, 0.7rem);
+    z-index: 9998;
+}
+.nav-dot {
+    width: clamp(8px, 1vw, 11px);
+    height: clamp(8px, 1vw, 11px);
+    border-radius: 50%;
+    border: 1.5px solid var(--neon);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.25s var(--ease-smooth);
+}
+.nav-dot:hover { transform: scale(1.3); background: var(--neon-soft); }
+.nav-dot.active { background: var(--neon); transform: scale(1.25); }
+
+.keyboard-hint {
+    position: fixed;
+    bottom: clamp(0.75rem, 1.5vw, 1.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: var(--micro-size);
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--text-faint);
+    z-index: 9998;
+    display: flex; gap: 0.75rem; align-items: center;
+    background: rgba(18,18,37,0.6);
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--rule-light);
+    pointer-events: none;
+}
+.keyboard-hint kbd {
+    font-family: inherit;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--rule-light);
+    padding: 0.1em 0.45em;
+    border-radius: 3px;
+    font-size: inherit;
+    color: var(--neon);
+}
+
+/* ============================================================
+   INLINE EDITING (opted-in)
+   Hotzone top-left → show toggle → click to activate
+   Ctrl+S to save (exports a clean copy without edit state)
+   ============================================================ */
+.edit-hotzone {
+    position: fixed;
+    top: 0; left: 0;
+    width: 80px; height: 80px;
+    z-index: 10000;
+    cursor: pointer;
+}
+.edit-toggle {
+    position: fixed;
+    top: clamp(0.75rem, 1.5vw, 1.25rem);
+    left: clamp(0.75rem, 1.5vw, 1.25rem);
+    width: clamp(38px, 3.5vw, 44px);
+    height: clamp(38px, 3.5vw, 44px);
+    border-radius: 50%;
+    background: var(--neon);
+    color: var(--bg-dark);
+    border: none;
+    cursor: pointer;
+    font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10001;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 16px rgba(228,255,58,0.4);
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--accent-pink); color: white; }
+.edit-toggle:hover { transform: scale(1.1); }
+
+.edit-banner {
+    position: fixed;
+    top: clamp(0.75rem, 1.5vw, 1.25rem);
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--neon);
+    color: var(--bg-dark);
+    padding: clamp(0.4rem, 1vw, 0.6rem) clamp(0.8rem, 2vw, 1.2rem);
+    border-radius: 999px;
+    font-family: 'Space Mono', monospace;
+    font-size: var(--small-size);
+    font-weight: 700;
+    z-index: 10000;
+    transition: transform 0.4s var(--ease-smooth);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    display: flex; align-items: center; gap: 0.5rem;
+    pointer-events: none;
+    box-shadow: 0 6px 20px rgba(228,255,58,0.3);
+}
+.edit-banner.active { transform: translateX(-50%) translateY(0); }
+.edit-banner kbd {
+    background: var(--bg-dark);
+    color: var(--neon);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    font-size: inherit;
+}
+
+body.edit-active [contenteditable="true"] {
+    outline: 1.5px dashed var(--neon);
+    outline-offset: 3px;
+    border-radius: 2px;
+    transition: outline-color 0.2s ease;
+}
+body.edit-active [contenteditable="true"]:hover {
+    outline-color: #ffffff;
+    background: rgba(228,255,58,0.06);
+}
+body.edit-active [contenteditable="true"]:focus {
+    outline: 2px solid var(--neon);
+    background: rgba(228,255,58,0.08);
+}
+
+/* Toast for save confirmation */
+.toast {
+    position: fixed;
+    bottom: clamp(1rem, 2vw, 2rem);
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--neon);
+    color: var(--bg-dark);
+    padding: clamp(0.5rem, 1.2vw, 0.8rem) clamp(1rem, 2.5vw, 1.5rem);
+    border-radius: 999px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: var(--small-size);
+    z-index: 10002;
+    transition: transform 0.4s var(--ease-smooth);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- =============== PROGRESS BAR + NAV DOTS =============== -->
+<div class="progress-bar" id="progressBar"></div>
+<nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+<div class="keyboard-hint"><kbd>↓</kbd> <kbd>Space</kbd> <kbd>scroll</kbd> to navigate</div>
+
+<!-- =============== EDIT MODE UI =============== -->
+<div class="edit-hotzone" id="editHotzone" title="Hover for edit mode"></div>
+<button class="edit-toggle" id="editToggle" title="Toggle edit mode (E)" aria-label="Toggle edit mode">✎</button>
+<div class="edit-banner" id="editBanner">
+    ✎ Edit Mode · click any text · <kbd>Ctrl+S</kbd> save · <kbd>E</kbd> exit
+</div>
+<div class="toast" id="toast">Saved ✓</div>
+
+<!-- ============================================================
+     SLIDE 1 — TITLE
+     ============================================================ -->
+<section class="slide title-slide slide--split" data-title="Title">
+    <!-- Left panel: electric blue hero -->
+    <div class="title-left">
+        <div class="top-strip">
+            <span>
+                ⚡ VIBE CODING FOR DESIGNERS ⚡ NO TECHNICAL BACKGROUND REQUIRED ⚡ A KITCHEN STORY IN 10 MINUTES ⚡ VIBE CODING FOR DESIGNERS ⚡ NO TECHNICAL BACKGROUND REQUIRED ⚡ A KITCHEN STORY IN 10 MINUTES ⚡
+            </span>
+        </div>
+
+        <div class="reveal d1" style="margin-top: clamp(2rem, 5vh, 3rem);">
+            <div class="label">Talk · 2026 · 10 min</div>
+        </div>
+
+        <div>
+            <h1 class="hero-title reveal d2">
+                Vibe<br>
+                <span class="italic">Coding</span><br>
+                <span class="stroke">for Designers.</span>
+            </h1>
+            <p class="hero-subline reveal d3">
+                I'm a designer. I don't write code. But for the last few weeks, I've been <em>cooking</em> — and I want to show you the kitchen.
+            </p>
+        </div>
+
+        <div class="kicker-row reveal d4">
+            <div class="badge">
+                <span class="dot"></span>
+                Day 0 → Today
+            </div>
+            <div class="label no-bar">A kitchen story</div>
+        </div>
+    </div>
+
+    <!-- Right panel: meta + script accent -->
+    <div class="title-right">
+        <div class="asterisk" style="top: clamp(1rem, 3vh, 2rem); right: clamp(1rem, 3vw, 2rem);">✳</div>
+
+        <div class="meta-stack reveal-right d3">
+            <div class="meta-item"><span>Speaker</span><strong contenteditable="false">Your Name</strong></div>
+            <div class="meta-item"><span>Role</span><strong>Designer</strong></div>
+            <div class="meta-item"><span>Stack</span><strong>Zero code</strong></div>
+            <div class="meta-item"><span>Chapters</span><strong>09</strong></div>
+            <div class="meta-item"><span>Tone</span><strong>Honest</strong></div>
+        </div>
+
+        <div class="reveal d5">
+            <div class="script-accent">you already<br>have the eye.</div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 2 — JARGON WALL (the wall of fear, then: just kidding)
+     Auto-animated sequence: terms pop in → get struck through →
+     "JUST KIDDING." stamp lands on top.
+     ============================================================ -->
+<section class="slide jargon-slide slide--dark" data-title="The Wall" id="jargonSlide">
+    <div class="jargon-header">
+        <strong>Slide 02</strong>
+        <div>Everything I was told I needed to learn</div>
+    </div>
+
+    <div class="jargon-wall" id="jargonWall">
+        <!-- Wall of intimidating jargon — deliberately overwhelming -->
+        <span class="jargon" style="animation-delay: 0.05s">MCP</span>
+        <span class="jargon highlight" style="animation-delay: 0.1s">CLI</span>
+        <span class="jargon" style="animation-delay: 0.15s">npm</span>
+        <span class="jargon" style="animation-delay: 0.2s">Git</span>
+        <span class="jargon" style="animation-delay: 0.25s">SSH</span>
+        <span class="jargon highlight" style="animation-delay: 0.3s">API</span>
+        <span class="jargon" style="animation-delay: 0.35s">JSON</span>
+        <span class="jargon" style="animation-delay: 0.4s">localhost</span>
+        <span class="jargon" style="animation-delay: 0.45s">dependencies</span>
+        <span class="jargon highlight" style="animation-delay: 0.5s">terminal</span>
+        <span class="jargon" style="animation-delay: 0.55s">repo</span>
+        <span class="jargon" style="animation-delay: 0.6s">merge conflicts</span>
+        <span class="jargon highlight" style="animation-delay: 0.65s">CLAUDE.md</span>
+        <span class="jargon" style="animation-delay: 0.7s">agents</span>
+        <span class="jargon" style="animation-delay: 0.75s">skills</span>
+        <span class="jargon" style="animation-delay: 0.8s">tokens</span>
+        <span class="jargon highlight" style="animation-delay: 0.85s">context window</span>
+        <span class="jargon" style="animation-delay: 0.9s">embeddings</span>
+        <span class="jargon" style="animation-delay: 0.95s">environment variables</span>
+        <span class="jargon" style="animation-delay: 1s">vectors</span>
+        <span class="jargon" style="animation-delay: 1.05s">LLM</span>
+        <span class="jargon highlight" style="animation-delay: 1.1s">prompt</span>
+        <span class="jargon" style="animation-delay: 1.15s">stack trace</span>
+        <span class="jargon" style="animation-delay: 1.2s">shell</span>
+        <span class="jargon" style="animation-delay: 1.25s">node_modules</span>
+        <span class="jargon" style="animation-delay: 1.3s">yarn</span>
+        <span class="jargon" style="animation-delay: 1.35s">hooks</span>
+        <span class="jargon highlight" style="animation-delay: 1.4s">webhook</span>
+
+        <!-- The punchline -->
+        <div class="jk-stamp">Just kidding.</div>
+    </div>
+
+    <div class="jargon-footer">
+        <div>You don't need <strong>any</strong> of that to start.</div>
+        <div>Let me explain with <strong>a metaphor</strong> →</div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 3 — KITCHEN METAPHOR (two-up comparison)
+     ============================================================ -->
+<section class="slide kitchen-slide slide--dark" data-title="Kitchen Metaphor">
+    <div class="asterisk small" style="top: clamp(1rem, 3vh, 2rem); right: clamp(1rem, 3vw, 2rem);">✳</div>
+
+    <div class="kitchen-wrap">
+        <div class="kitchen-head">
+            <div>
+                <div class="label reveal d1">The Metaphor</div>
+                <h2 class="reveal d2" style="margin-top: clamp(0.5rem, 1.5vh, 1rem);">
+                    Not a <em>chef.</em><br>
+                    A <em>kitchen.</em>
+                </h2>
+            </div>
+            <div class="day-marker reveal-right d2" style="align-items: center;">
+                <span class="num">03</span>
+            </div>
+        </div>
+
+        <div class="compare-grid">
+            <div class="compare-card no reveal d3">
+                <div class="compare-eyebrow">The wrong model</div>
+                <div class="compare-title">Hiring a chef</div>
+                <div class="compare-body">
+                    Someone else does the cooking. You don't get to shape the dish. You watch and hope.
+                </div>
+            </div>
+
+            <div class="compare-divider reveal d3">→</div>
+
+            <div class="compare-card yes reveal d4">
+                <div class="compare-eyebrow">What Claude Code actually is</div>
+                <div class="compare-title">A <em>fully stocked</em> kitchen</div>
+                <div class="compare-body">
+                    The stove. The fridge full of ingredients. The tools. And a very good sous chef who <strong style="color:var(--neon)">follows your lead.</strong>
+                </div>
+            </div>
+        </div>
+
+        <p class="kitchen-punch reveal d5">
+            A chef doesn't need to know how the stove works. A chef needs to know <mark>what good food tastes like.</mark><br>
+            That's <em>you.</em> That's the design eye you already have.
+        </p>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 4 — DAY 0: MOVING IN
+     ============================================================ -->
+<section class="slide journey-slide slide--blue" data-title="Day 0">
+    <div class="journey-head">
+        <div class="day-marker reveal d1">
+            <span class="num">00</span>
+            <span class="txt">Day Zero</span>
+        </div>
+        <div class="label reveal-right d1">Moving in</div>
+    </div>
+
+    <div class="slide-body">
+        <div>
+            <h2 class="journey-heading reveal d2">
+                Putting things<br>
+                <em>on shelves.</em>
+            </h2>
+            <p class="journey-deck reveal d3">
+                Day zero is just <strong>moving in.</strong> Installing Claude Code. Setting up Cursor. Making sure the lights turn on. No cooking yet — and that's exactly right.
+            </p>
+        </div>
+
+        <ul class="bullet-list reveal-right d4">
+            <li>
+                <span class="num">01</span>
+                <div><strong>Install Claude Code + Cursor.</strong> Five minutes. No drama.</div>
+            </li>
+            <li>
+                <span class="num">02</span>
+                <div><strong>Write your CLAUDE.md.</strong> Your house rules. <em>"We only use olive oil. Always plate nicely."</em></div>
+            </li>
+            <li>
+                <span class="num">03</span>
+                <div><strong>Think of it as a design system</strong> — but for how the AI works <em>with you.</em> Principles. Constraints. Voice.</div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="journey-footer">
+        <div>Chapter <strong>I</strong> of IX</div>
+        <div>Time cost: <strong>~30 min</strong></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 5 — DAY 1: FIRST TIME
+     ============================================================ -->
+<section class="slide journey-slide slide--dark" data-title="Day 1">
+    <div class="journey-head">
+        <div class="day-marker reveal d1">
+            <span class="num">01</span>
+            <span class="txt">Day One</span>
+        </div>
+        <div class="label reveal-right d1">First prompt</div>
+    </div>
+
+    <div class="slide-body">
+        <div>
+            <h2 class="journey-heading reveal d2">
+                Boiling<br>
+                <em>water.</em>
+            </h2>
+            <p class="journey-deck reveal d3">
+                My very first project: a video → GIF converter with a transparent background. That's it. <strong>I wasn't trying to impress anyone.</strong> I just wanted to find the burners.
+            </p>
+        </div>
+
+        <div class="reveal-right d4">
+            <div class="prompt-box">
+                <span style="color: var(--text-faint)">&gt;</span> I'm new to Cursor and vibe coding.<br>
+                &nbsp;&nbsp;How can I get started?<span class="caret">▋</span>
+            </div>
+            <p style="margin-top: clamp(0.6rem, 1.5vh, 1rem); font-family: 'Syne', sans-serif; font-style: italic; font-weight: 600; font-size: clamp(0.95rem, 1.5vw, 1.25rem); color: var(--neon); line-height: 1.4;">
+                That was it. No tutorial.<br>No prep. Just asking.
+            </p>
+        </div>
+    </div>
+
+    <div class="journey-footer">
+        <div>Chapter <strong>II</strong> of IX</div>
+        <div>The lesson: <strong>start smaller than you think</strong></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 6 — DAY 2-3: A FULL MEAL
+     ============================================================ -->
+<section class="slide journey-slide slide--blue" data-title="Day 2-3">
+    <div class="journey-head">
+        <div class="day-marker reveal d1">
+            <span class="num">02—03</span>
+            <span class="txt">Day Two & Three</span>
+        </div>
+        <div class="label reveal-right d1">End-to-end</div>
+    </div>
+
+    <div class="slide-body">
+        <div>
+            <h2 class="journey-heading reveal d2">
+                A <em>full</em><br>
+                meal.
+            </h2>
+            <p class="journey-deck reveal d3">
+                Video → interactive mind map. My first concept-to-finished-project. Half the time I was just watching technical jargon fly by — <strong>and slowly learning what it meant by seeing it in context.</strong>
+            </p>
+        </div>
+
+        <ul class="bullet-list reveal-right d4">
+            <li>
+                <span class="num">→</span>
+                <div><strong>Experience the flow.</strong> Goal wasn't perfection — it was <em>finishing a dish.</em></div>
+            </li>
+            <li>
+                <span class="num">→</span>
+                <div><strong>Follow the process, taste as you go.</strong> You don't know the spices yet. That's fine.</div>
+            </li>
+            <li>
+                <span class="num">→</span>
+                <div><strong>By the end: a real project.</strong> And you learned ten things without trying.</div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="journey-footer">
+        <div>Chapter <strong>III</strong> of IX</div>
+        <div>Takeaway: <strong>learning ≠ studying</strong></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 7 — DAY 4-7: CONNECTING SUPPLY LINES (MCP)
+     ============================================================ -->
+<section class="slide journey-slide slide--dark" data-title="Day 4-7">
+    <div class="journey-head">
+        <div class="day-marker reveal d1">
+            <span class="num">04—07</span>
+            <span class="txt">Week One</span>
+        </div>
+        <div class="label reveal-right d1">MCP / Supply Lines</div>
+    </div>
+
+    <div class="slide-body">
+        <div>
+            <h2 class="journey-heading reveal d2">
+                Direct line<br>
+                to the <em>fish market.</em>
+            </h2>
+            <p class="journey-deck reveal d3">
+                I wanted to build from my actual Figma designs. I asked, <em>"how do I connect to Figma?"</em> — and that's how I met <strong>MCP.</strong> Not by studying. By needing it.
+            </p>
+        </div>
+
+        <div class="supply-diagram reveal-right d4">
+            <div class="supply-node">
+                <span class="tag">Figma</span>
+                <div>The <strong>fish market</strong> — my design blueprints, piped in.</div>
+            </div>
+            <div class="supply-arrow">↓</div>
+            <div class="supply-node">
+                <span class="tag">MCP</span>
+                <div>The <strong>supply line.</strong> Paste a URL → Claude sees it.</div>
+            </div>
+            <div class="supply-arrow">↓</div>
+            <div class="supply-node">
+                <span class="tag">Kitchen</span>
+                <div><strong>A design tool</strong> that happens to output code.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="journey-footer">
+        <div>Chapter <strong>IV</strong> of IX</div>
+        <div>The click: <strong>this isn't a coding tool</strong></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 8 — DAY 8 TO TODAY: REAL INGREDIENTS
+     ============================================================ -->
+<section class="slide journey-slide slide--blue" data-title="Day 8 - Today">
+    <div class="journey-head">
+        <div class="day-marker reveal d1">
+            <span class="num">08→</span>
+            <span class="txt">Today</span>
+        </div>
+        <div class="label reveal-right d1">Skills + real data</div>
+    </div>
+
+    <div class="slide-body">
+        <div>
+            <h2 class="journey-heading reveal d2">
+                Real<br>
+                <em>ingredients.</em>
+            </h2>
+            <p class="journey-deck reveal d3">
+                Now connecting with real user data. Not perfect — but taking shape. And I met <strong>skills</strong>: other people's go-to recipes. "Make the carbonara" instead of explaining pasta from scratch.
+            </p>
+        </div>
+
+        <ul class="bullet-list reveal-right d4">
+            <li>
+                <span class="num">①</span>
+                <div><strong>Skills = recipes.</strong> Shortcuts for things you do over and over.</div>
+            </li>
+            <li>
+                <span class="num">②</span>
+                <div><strong>Prototype linked to Homepage rows.</strong> Real profile data, piped straight through.</div>
+            </li>
+            <li>
+                <span class="num">③</span>
+                <div><strong>Search next.</strong> Work in progress — <em>and that's the point.</em></div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="journey-footer">
+        <div>Chapter <strong>V</strong> of IX</div>
+        <div>Status: <strong>alive, not finished</strong></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 9 — WHAT'S AHEAD
+     ============================================================ -->
+<section class="slide ahead-slide" data-title="What's Ahead">
+    <div class="asterisk" style="top: clamp(1rem, 3vh, 2rem); right: clamp(1rem, 3vw, 2rem);">✳</div>
+
+    <div class="ahead-wrap">
+        <div class="ahead-head">
+            <div class="label reveal d1" style="color:#fff;">What's ahead</div>
+            <div class="badge reveal-right d1">Next chapter</div>
+        </div>
+
+        <h2 class="ahead-title reveal d2">
+            From <em>cooking</em><br>
+            to <em>catering.</em>
+        </h2>
+
+        <p class="reveal d3" style="font-family:'Space Mono', monospace; font-size: var(--lead-size); max-width: 56ch; line-height:1.5; color: rgba(255,255,255,0.9);">
+            Agent workflows are next — <strong style="color: var(--neon)">a whole team of sous chefs working in parallel.</strong> You set the menu and the standards. They coordinate.
+        </p>
+
+        <div class="ahead-grid">
+            <div class="ahead-card reveal d4">
+                <div class="card-num">01</div>
+                <div class="card-label">Appetizers</div>
+                <div class="card-body">One agent prepping the starters — the small, repeatable tasks.</div>
+            </div>
+            <div class="ahead-card reveal d5">
+                <div class="card-num">02</div>
+                <div class="card-label">Main course</div>
+                <div class="card-body">Another on the heavy lift — the core flow, shaped to your spec.</div>
+            </div>
+            <div class="ahead-card reveal d6">
+                <div class="card-num">03</div>
+                <div class="card-label">Plating</div>
+                <div class="card-body">A third on finish — polish, consistency, quality check.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 10 — CLOSE
+     ============================================================ -->
+<section class="slide close-slide" data-title="Close">
+    <div class="close-glow a"></div>
+    <div class="close-glow b"></div>
+    <div class="close-glow c"></div>
+
+    <div class="close-wrap">
+        <div class="label reveal d1">To close</div>
+
+        <h2 class="close-title reveal d2">
+            You already have<br>
+            the <span class="stroke">hardest</span> skill.
+        </h2>
+
+        <p class="close-subtitle reveal d3">
+            Knowing <em style="color: var(--neon); font-weight:700;">what good looks like.</em>
+        </p>
+
+        <div class="close-cta reveal d4">
+            <div class="close-chip">
+                Start small. Start today.
+                <span class="arrow">→</span>
+            </div>
+            <div class="close-meta reveal d5">Let's learn together · Day 0 is tonight</div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SCRIPT — SlidePresentation controller + Editor
+     ============================================================ -->
+<script>
+/* ============================================================
+   SlidePresentation: navigation, progress, nav dots, jargon
+   animation trigger, intersection observer for reveals
+   ============================================================ */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.currentIndex = 0;
+        this.progressBar = document.getElementById('progressBar');
+        this.navDotsContainer = document.getElementById('navDots');
+        this.jargonSlide = document.getElementById('jargonSlide');
+        this.jargonFired = false;
+
+        this.setupIntersectionObserver();
+        this.setupNavDots();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupProgressBar();
+    }
+
+    setupIntersectionObserver() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.intersectionRatio > 0.5) {
+                    entry.target.classList.add('visible');
+                    const idx = this.slides.indexOf(entry.target);
+                    if (idx >= 0) {
+                        this.currentIndex = idx;
+                        this.updateNavDots();
+                        this.updateProgress();
+
+                        // Trigger jargon-wall punchline animation when slide 2 is in view
+                        if (entry.target === this.jargonSlide && !this.jargonFired) {
+                            this.jargonFired = true;
+                            // Wait until all jargon has popped in (~2s), then strike + stamp
+                            setTimeout(() => {
+                                this.jargonSlide.classList.add('slide--title-visible');
+                            }, 2200);
+                        }
+                    }
+                }
+            });
+        }, { threshold: [0.5] });
+
+        this.slides.forEach(slide => observer.observe(slide));
+    }
+
+    setupNavDots() {
+        // Clear first — prevents duplicate dots if outerHTML was exported mid-state
+        this.navDotsContainer.innerHTML = '';
+        this.slides.forEach((slide, i) => {
+            const dot = document.createElement('button');
+            dot.className = 'nav-dot';
+            dot.setAttribute('aria-label', `Go to slide ${i + 1}: ${slide.dataset.title || ''}`);
+            dot.addEventListener('click', () => this.goToSlide(i));
+            this.navDotsContainer.appendChild(dot);
+        });
+        this.updateNavDots();
+    }
+
+    updateNavDots() {
+        const dots = this.navDotsContainer.querySelectorAll('.nav-dot');
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === this.currentIndex));
+    }
+
+    setupProgressBar() {
+        window.addEventListener('scroll', () => this.updateProgress(), { passive: true });
+        this.updateProgress();
+    }
+
+    updateProgress() {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+        this.progressBar.style.width = progress + '%';
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            // Don't intercept while editing text
+            if (e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+            if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                this.goToSlide(this.currentIndex + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                this.goToSlide(this.currentIndex - 1);
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                this.goToSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                this.goToSlide(this.slides.length - 1);
+            }
+        });
+    }
+
+    setupTouchNav() {
+        let startY = null;
+        document.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (startY === null) return;
+            const endY = e.changedTouches[0].clientY;
+            const diff = startY - endY;
+            if (Math.abs(diff) > 60) {
+                this.goToSlide(this.currentIndex + (diff > 0 ? 1 : -1));
+            }
+            startY = null;
+        }, { passive: true });
+    }
+
+    goToSlide(index) {
+        if (index < 0 || index >= this.slides.length) return;
+        this.slides[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+/* ============================================================
+   InlineEditor: click-to-edit with localStorage persistence
+   Activated via hotzone hover, toggle click, or 'E' keypress.
+   Ctrl+S exports a clean copy (strips all edit state first).
+   ============================================================ */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.storageKey = 'vibe-coding-slides-content-v1';
+
+        this.editables = Array.from(document.querySelectorAll(
+            'h1, h2, h3, h4, p, li, span.italic, span.stroke, span.txt, .label, .badge, .card-label, .card-body, .card-num, .compare-title, .compare-body, .compare-eyebrow, .kitchen-punch, .journey-heading, .journey-deck, .ahead-title, .close-title, .close-subtitle, .close-meta, .script-accent, .supply-node div, .prompt-box, .hero-subline, .ahead-card .card-body, .day-marker .num, .day-marker .txt, strong'
+        ));
+
+        this.loadFromStorage();
+        this.setupToggle();
+        this.setupHotzone();
+        this.setupKeyboard();
+        this.setupAutosave();
+    }
+
+    loadFromStorage() {
+        try {
+            const saved = localStorage.getItem(this.storageKey);
+            if (!saved) return;
+            const data = JSON.parse(saved);
+            this.editables.forEach((el, i) => {
+                if (data[i] !== undefined && data[i] !== null) {
+                    el.innerHTML = data[i];
+                }
+            });
+        } catch (e) { console.warn('Could not restore saved content:', e); }
+    }
+
+    saveToStorage() {
+        try {
+            const data = this.editables.map(el => el.innerHTML);
+            localStorage.setItem(this.storageKey, JSON.stringify(data));
+            this.showToast('Saved ✓');
+        } catch (e) { console.warn('Could not save:', e); }
+    }
+
+    setupToggle() {
+        const toggle = document.getElementById('editToggle');
+        toggle.addEventListener('click', () => this.toggleEditMode());
+    }
+
+    setupHotzone() {
+        const hotzone = document.getElementById('editHotzone');
+        const toggle = document.getElementById('editToggle');
+        let hideTimeout = null;
+
+        // Pattern: 400ms grace period so the toggle doesn't disappear before
+        // the mouse reaches it. JS-only — CSS ~ sibling trick fails with
+        // pointer-events: none on the button.
+        hotzone.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+            toggle.classList.add('show');
+        });
+        hotzone.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!this.isActive) toggle.classList.remove('show');
+            }, 400);
+        });
+        toggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+        toggle.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!this.isActive) toggle.classList.remove('show');
+            }, 400);
+        });
+
+        hotzone.addEventListener('click', () => this.toggleEditMode());
+    }
+
+    setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+            const isEditingText = e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true';
+
+            // E key toggles edit mode (but not while typing)
+            if ((e.key === 'e' || e.key === 'E') && !isEditingText && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                this.toggleEditMode();
+            }
+
+            // Ctrl/Cmd + S exports file
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                if (this.isActive) {
+                    this.saveToStorage();
+                    this.exportFile();
+                }
+            }
+
+            // Escape exits edit mode
+            if (e.key === 'Escape' && this.isActive) {
+                this.toggleEditMode();
+            }
+        });
+    }
+
+    setupAutosave() {
+        // Save 600ms after user stops typing
+        let saveTimeout = null;
+        this.editables.forEach(el => {
+            el.addEventListener('input', () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => this.saveToStorage(), 600);
+            });
+        });
+    }
+
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('edit-active', this.isActive);
+
+        this.editables.forEach(el => {
+            if (this.isActive) {
+                el.setAttribute('contenteditable', 'true');
+            } else {
+                el.removeAttribute('contenteditable');
+            }
+        });
+
+        const toggle = document.getElementById('editToggle');
+        const banner = document.getElementById('editBanner');
+        toggle.classList.toggle('active', this.isActive);
+        toggle.classList.toggle('show', this.isActive);
+        toggle.textContent = this.isActive ? '✓' : '✎';
+        banner.classList.toggle('active', this.isActive);
+    }
+
+    showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+    }
+
+    /* CRITICAL: strip all edit state before capturing outerHTML,
+       otherwise the exported file opens stuck in edit mode. */
+    exportFile() {
+        const editableEls = Array.from(document.querySelectorAll('[contenteditable]'));
+        editableEls.forEach(el => el.removeAttribute('contenteditable'));
+        document.body.classList.remove('edit-active');
+
+        const toggle = document.getElementById('editToggle');
+        const banner = document.getElementById('editBanner');
+        toggle?.classList.remove('active', 'show');
+        banner?.classList.remove('active', 'show');
+
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        // Restore edit state so the user can keep editing
+        if (this.isActive) {
+            document.body.classList.add('edit-active');
+            editableEls.forEach(el => el.setAttribute('contenteditable', 'true'));
+            toggle?.classList.add('active');
+            banner?.classList.add('active');
+        }
+
+        const blob = new Blob([html], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'vibe-coding-for-designers.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        this.showToast('Exported ↓');
+    }
+}
+
+/* Initialize everything on DOM ready */
+document.addEventListener('DOMContentLoaded', () => {
+    window.presentation = new SlidePresentation();
+    window.editor = new InlineEditor();
+});
+</script>
+
+</body>
+</html>
